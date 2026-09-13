@@ -35,7 +35,8 @@
 
         function updateButton() {
           var active = currentTheme();
-          button.textContent = active === "dark" ? "white" : "dark";
+          button.textContent = active === "dark" ? "light" : "dark";
+          button.setAttribute("aria-label", "Switch to " + button.textContent + " mode");
           button.setAttribute("aria-pressed", active === "dark" ? "true" : "false");
         }
 
