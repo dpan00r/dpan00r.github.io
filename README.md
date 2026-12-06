@@ -1,97 +1,67 @@
-<div align="center">
-  <a href="https://git.io/typing-svg">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg" />
-      <img src="assets/readme/title-light.svg" alt="A Minimalist's Homepage" />
-    </picture>
-  </a>
+# personal site
 
-  <p>
-    A fast, minimal Hugo portfolio site for Daniel Panoor's projects, writing, contact information, and public work.
-  </p>
-
-  <p>
-    <a href="https://thewildchip.github.io/">View the live site</a> ·
-    <a href="https://github.com/thewildchip/thewildchip.github.io">Source code</a>
-  </p>
-</div>
-
-## Overview
-
-This repository powers Daniel Panoor's personal homepage. The site is designed to be simple, readable, and easy to maintain: content lives in Markdown, Hugo builds the static pages, and GitHub Pages publishes the final site automatically from the `main` branch.
-
-## Try it
-
-Open the deployed site here:
-
-https://thewildchip.github.io/
-
-## Features
-
-- Clean personal landing page with links to Daniel's work and interests.
-- Dedicated pages for CV, contact information, writings, mathematics, AI, physics, and curated learning resources.
-- Hugo-powered static build for fast page loads and simple deployment.
-- Minimal Shibui-based design with local layout and favicon customizations.
-- Automated GitHub Pages deployment through GitHub Actions.
-- Checked-in favicon generation workflow for keeping browser and mobile icons consistent.
-
-## Quick start
-
-The production deployment currently uses Hugo `0.164.0` in `.github/workflows/pages.yml`.
-
-To view the site locally:
+Daniel's homepage. Astro, static output, no runtime dependencies.
 
 ```bash
-git clone --recurse-submodules https://github.com/thewildchip/thewildchip.github.io.git
-cd thewildchip.github.io
-hugo server
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # static output in dist/
+npm run preview    # serve dist/
 ```
 
-Then open the local URL printed by Hugo, usually:
+## Routes
 
-```text
-http://localhost:1313/
-```
+Three pages, each rendered by the same shell:
 
-## Requirements
+| route    | view              | component             |
+| -------- | ----------------- | --------------------- |
+| `/`      | `daniel` (about)  | `src/components/About.astro`   |
+| `/build` | projects          | `src/components/Build.astro`   |
+| `/think` | writing           | `src/components/Think.astro`   |
 
-- Hugo `0.164.0` or newer, with the extended build.
-- Git, including submodule support.
-- Python 3, only if regenerating favicon assets.
+`src/layouts/Base.astro` holds the head, the left rail and the content
+column. Astro's `ClientRouter` swaps the content in place on navigation, so
+moving between pages does not reload the document.
 
+## Editing
 
-## Project structure
+All copy lives in **`src/content/`** as Markdown.
 
-```text
-content/                 Markdown pages for the live site
-layouts/                 Local Hugo layout overrides
-static/                  Static assets, favicons, and images
-themes/shibui/           Shibui Hugo theme submodule
-tools/generate-favicons.py
-                         Helper script for generating favicon assets
-.github/workflows/pages.yml
-                         GitHub Pages build and deployment workflow
-hugo.toml                Main Hugo configuration
-```
+- **`profile.md`** is the page metadata plus your bio: name, role, email,
+  description, the rail (`sections`) and the `socials` list. Everything after
+  the second `---` is the bio, one paragraph per blank-line-separated block;
+  normal Markdown works, so links are `[text](https://…)`.
+- **`builds.md`** is the project list, one block per row with `title`,
+  `description` and `href`, shown top to bottom in the order written.
 
-## How it works
+Adding a rail link means an entry in `sections` (with an `id`) plus a page in
+`src/pages/` that renders a section with that `id`.
 
-The site uses Hugo because a personal portfolio should be fast, durable, and easy to edit without a heavy application stack. Most changes are content changes: editing Markdown files in `content/` is enough to update the public pages.
+`src/content.config.ts` defines which fields each file may have. A typo or a
+missing required field fails the build with a clear message instead of
+rendering a blank spot.
 
-The visual foundation comes from the Shibui Hugo theme, installed as a Git submodule. Local files in `layouts/`, `static/`, and the root Hugo configuration customize the site without rewriting the theme itself. This keeps the project maintainable: the theme can still be updated separately, while Daniel's content and small design decisions stay in this repository.
+## Layout and motion
 
-Deployment is intentionally simple. Every push to `main` triggers the GitHub Actions workflow, builds the static site with Hugo, and publishes the generated output to GitHub Pages.
+- The rail sticks (`position: sticky`) and is offset down from the top of the
+  shell (`margin-top` on `.rail`) so it sits level with the copy beside it
+  rather than with the page heading. On mobile it becomes a horizontal top bar.
+- The rail is persisted across navigations (`transition:persist`), so its
+  entrance plays once per visit. `src/scripts/reveal.ts` then marks it
+  `is-settled`, which removes the CSS animation: a persisted element restarts
+  its animation when it is re-inserted, which used to flash the whole sidebar
+  on every tab click.
+- Only the incoming content animates: a 150ms fade-up with an 18ms stagger,
+  capped after a few items. It is staged in `astro:after-swap`, before paint,
+  so a reload shows the page as it is and a swap never animates twice.
+- The browser's default view-transition cross-fade of the whole page is
+  disabled in `global.css` so it cannot fight that cascade, and
+  `scrollbar-gutter: stable` keeps the column from shifting when a short page
+  swaps for a tall one.
+- `prefers-reduced-motion: reduce` removes the movement and keeps the
+  colour/feedback states.
 
-## License
+**Violet:** the three `--accent*` values at the top of `src/styles/global.css`.
+Everything else derives from them.
 
-The source code in this repository is licensed under the [MIT License](LICENSE).
-
-Personal content, including writing, biographical text, CV material, and personal images, remains © Daniel Panoor unless otherwise stated. Please do not reuse that material without permission.
-
-
-## Credits
-
-- Built with [Hugo](https://github.com/gohugoio/hugo).
-- Uses the [Shibui](https://github.com/ntk148v/shibui) Hugo theme.
-- README typing SVG generated with [readme-typing-svg](https://github.com/DenverCoder1/readme-typing-svg).
-- Hosted with [GitHub Pages](https://pages.github.com/).
+`legacy/` holds the previous static HTML/CSS/JS version for reference.

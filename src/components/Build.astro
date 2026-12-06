@@ -1,0 +1,21 @@
+---
+import { getBuilds } from "../data/builds";
+
+const builds = await getBuilds();
+---
+
+<section id="build" class="view" aria-labelledby="build-title">
+  <h2 id="build-title">build</h2>
+  <ul class="work">
+    {
+      builds.map((item) => (
+        <li>
+          <a href={item.href}>
+            <span class="work-title">{item.title}</span>
+            <span class="work-desc">{item.description}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

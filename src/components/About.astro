@@ -1,0 +1,62 @@
+---
+import { render } from "astro:content";
+import Ascii from "ascii.rest/astro";
+import { getProfile } from "../data/profile";
+import Social from "./Social.astro";
+
+const profile = await getProfile();
+const { Content } = await render(profile);
+
+/*
+  "recently read" is commented out for now — keep it around to reuse later.
+  To bring it back, recreate src/content/reading.md and the `reading`
+  collection in src/content.config.ts.
+
+  import { getEntry } from "astro:content";
+
+  const doc = await getEntry("reading", "reading");
+  const reading = [...(doc?.data.reading ?? [])].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
+*/
+---
+
+<section id="daniel" class="view" aria-label="about">
+  <h1 class="identity">
+    <span class="name">{profile.data.name}</span>
+    <span class="role">{profile.data.role}</span>
+  </h1>
+
+  <div class="bio">
+    <Content />
+  </div>
+
+  <Social />
+
+  {/*
+    "recently read" — hidden for now, uncomment to bring it back.
+
+    <div class="reading" tabindex="0" role="region" aria-label="Recently read, scrollable list">
+      <p class="reading-label">recently read</p>
+      <ul>
+        {
+          reading.map((item) => {
+            const fallback = item.href.split("/").filter(Boolean).pop() ?? item.href;
+            return (
+              <li>
+                <a href={item.href} target="_blank" rel="noopener noreferrer">{item.title ?? fallback}</a>
+                <span>{item.date}</span>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  */}
+
+  <Ascii
+    piece="varanasi-ghats"
+    label="The Varanasi ghats at dusk, with lamps on the steps and diyas on the Ganga"
+    class="ghats"
+  />
+</section>
