@@ -22,7 +22,7 @@ socials:
     href: https://github.com/dpan00r
   
   - label: linkedin
-    href: https://x.com/daniel
+    href: https://www.linkedin.com/in/danielpanoor/
   - label: email
     href: mailto:danielpanoor@gmail.com
 ---
